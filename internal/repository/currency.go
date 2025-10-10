@@ -20,6 +20,11 @@ type Currency struct {
 	Denominator KindDenominator
 }
 
+const (
+	NoDivide KindDenominator = iota + 1
+	Divide100 = 100 * (iota + 1) 
+)
+
 type currencyRepository struct {
 	db *sql.DB
 }
