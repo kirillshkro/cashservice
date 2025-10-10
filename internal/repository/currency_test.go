@@ -3,6 +3,7 @@ package repository
 import (
 	"database/sql"
 	"log"
+	"strings"
 	"testing"
 )
 
@@ -95,7 +96,26 @@ func Test_CurrencyGetById(t *testing.T) {
 }
 
 func Test_CurrencyUpdate(t *testing.T) {
-
+	setup()
+	updatedId, err := r.Create(Currency{
+		Type: 1,
+		Code: "USD",
+		Name: "Dollar of USA",
+		Denominator: Divide100,
+	})
+	if err != nil {
+		t.Errorf("Create failed because by: %+v\n", err)
+	}
+	updated, err := r.GetById(updatedId)
+	if err != nil {
+		t.Errorf("Get object failed because by: %+v\n", err)
+	}
+	updated.Name = "Dollar of Canada"
+	if err = r.Update(*updated); err != nil && 
+	(strings.Compare(updated.Name, string("Dollar of Canada")) != 0) {
+		t.Errorf("Cannot update because by: %+v\n", err)
+	}
+	tearDown()
 }
 
 func Test_CurrencyDelete(t *testing.T) {
