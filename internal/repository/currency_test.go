@@ -14,17 +14,18 @@ var (
 )
 
 func Test_currencyRepository_Create(t *testing.T) {
+	setup()
 	tests := []struct {
 		name string // description of this test case
 		// Named input parameters for target function.
-		Currency *Currency
+		Currency Currency
 		wantErr  bool
 	}{
 		// TODO: Add test cases.
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			tt.Currency = &Currency{
+			tt.Currency = Currency{
 				Code:        "FR",
 				Type:        1,
 				Name:        "Franc",
@@ -42,6 +43,24 @@ func Test_currencyRepository_Create(t *testing.T) {
 
 func Test_CurrencyGetAll(t *testing.T) {
 	setup()
+	r.Create(Currency{
+		Type:        1,
+		Code:        "PS",
+		Name:        "Pounds of sterlings",
+		Denominator: 100,
+	})
+	r.Create(Currency{
+		Type:        1,
+		Code:        "RR",
+		Name:        "Russian ruble",
+		Denominator: 100,
+	})
+	r.Create(Currency{
+		Type:        1,
+		Code:        "SF",
+		Name:        "Swiss frank",
+		Denominator: 100,
+	})
 	currencies, err := r.GetAll()
 	if err != nil {
 		t.Errorf("Error: %+v\n", err)
@@ -52,6 +71,30 @@ func Test_CurrencyGetAll(t *testing.T) {
 	}
 	tearDown()
 }
+
+func Test_CurrencyGetById(t *testing.T) {
+	setup()
+	r.Create(Currency{
+		Type:        1,
+		Code:        "PS",
+		Name:        "Pounds of sterlings",
+		Denominator: 100,
+	})
+	r.Create(Currency{
+		Type:        1,
+		Code:        "RR",
+		Name:        "Russian ruble",
+		Denominator: 100,
+	})
+	r.Create(Currency{
+		Type:        1,
+		Code:        "SF",
+		Name:        "Swiss frank",
+		Denominator: 100,
+	})
+	tearDown()
+}
+
 func Test_CurrencyUpdate(t *testing.T) {
 
 }
@@ -72,24 +115,6 @@ func setup() {
 		log.Panicln("General error: ", err)
 	}
 	r = NewCurrencyRepository(db)
-	r.Create(&Currency{
-		Type:        1,
-		Code:        "PS",
-		Name:        "Pounds of sterlings",
-		Denominator: 100,
-	})
-	r.Create(&Currency{
-		Type:        1,
-		Code:        "RR",
-		Name:        "Russian ruble",
-		Denominator: 100,
-	})
-	r.Create(&Currency{
-		Type:        1,
-		Code:        "SF",
-		Name:        "Swiss frank",
-		Denominator: 100,
-	})
 }
 
 func tearDown() {
