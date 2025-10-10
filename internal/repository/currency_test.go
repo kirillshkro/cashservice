@@ -3,7 +3,6 @@ package repository
 import (
 	"database/sql"
 	"log"
-	"os/exec"
 	"testing"
 )
 
@@ -110,7 +109,7 @@ func Test_CurrencyDelete(t *testing.T) {
 }
 
 func setup() {
-	db, err = sql.Open("sqlite3", "test.db")
+	db, err = sql.Open("sqlite3", ":memory:")
 	if err != nil {
 		log.Panicln("General error: ", err)
 	}
@@ -119,5 +118,5 @@ func setup() {
 
 func tearDown() {
 	db.Close()
-	exec.Command("/usr/bin/rm -f test.db").Run()
+	//exec.Command("/usr/bin/rm -f test.db").Run()
 }
