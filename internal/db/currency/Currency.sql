@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS currency (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    'type' INTEGER NOT NULL,
+    'name' TEXT,
+     denominator INTEGER
+)

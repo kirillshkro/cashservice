@@ -1,0 +1,101 @@
+package repository
+
+import (
+	"database/sql"
+	"fmt"
+
+	_ "github.com/mattn/go-sqlite3"
+)
+
+type KindCurrency int
+type KindDenominator int
+
+type Currency struct {
+	Id          int
+	Code        string
+	Type        KindCurrency
+	Name        string
+	Denominator KindDenominator
+}
+
+type currencyRepository struct {
+	db *sql.DB
+}
+
+// GetAll implements CurrencyRepository.
+func (r *currencyRepository) GetAll() ([]Currency, error) {
+	currencies := make([]Currency, 0)
+
+	stmt, err := r.db.Prepare("SELECT * FROM currency")
+	if err != nil {
+		return []Currency{}, err
+	}
+	rows, err := stmt.Query()
+	if err != nil {
+		return []Currency{}, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		curr := Currency{}
+		err = rows.Scan(&curr.Id, &curr.Code, &curr.Type, &curr.Name, &curr.Denominator)
+		if err != nil {
+			return []Currency{}, err
+		}
+		fmt.Println(curr.Id)
+		currencies = append(currencies, curr)
+	}
+	return currencies, nil
+}
+
+func NewCurrencyRepository(db *sql.DB) CurrencyRepository {
+	_, err := db.Exec(`CREATE TABLE IF NOT EXISTS currency (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+	curcode TEXT,
+    'type' INTEGER NOT NULL,
+    'name' TEXT,
+     denominator INTEGER
+)`)
+	if err != nil {
+		panic(err)
+	}
+	return &currencyRepository{db: db}
+}
+
+func (r *currencyRepository) GetById(id ID) (*Currency, error) {
+	curr := Currency{}
+	err := r.db.QueryRow("SELECT `id`, `curcode`, `type`, `name`, `denominator` FROM `currency` WHERE `id`=?", id).
+		Scan(&curr.Id, &curr.Code, &curr.Type, &curr.Name, &curr.Denominator)
+	if err != nil {
+		return nil, err
+	}
+	return &curr, nil
+}
+
+func (r *currencyRepository) Create(Currency *Currency) error {
+	result, err := r.db.Exec("INSERT INTO currency (curcode, type, name, denominator) VALUES (?, ?, ?, ?)",
+		Currency.Code, Currency.Type, Currency.Name, Currency.Denominator)
+	if err != nil {
+		return err
+	}
+	lastId, err := result.LastInsertId()
+	if err != nil {
+		return err
+	}
+	Currency.Id = int(lastId)
+	return nil
+}
+
+func (r *currencyRepository) Update(Currency *Currency) error {
+	if _, err := r.db.Exec("UPDATE currency SET curcode = ?, type = ?, name = ?, denominator = ? WHERE id = ?",
+		Currency.Code, Currency.Type, Currency.Name, Currency.Denominator, Currency.Id); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (r *currencyRepository) Delete(id ID) error {
+	if _, err := r.db.Exec("DELETE FROM currency WHERE id = ?", id); err != nil {
+		return err
+	}
+	return nil
+}
