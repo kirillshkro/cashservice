@@ -29,7 +29,7 @@ func Test_currencyRepository_Create(t *testing.T) {
 				Code:        "FR",
 				Type:        1,
 				Name:        "Franc",
-				Denominator: 100,
+				Denominator: Divide100,
 			}
 			id, gotErr := r.Create(tt.Currency)
 			if gotErr != nil || id == 0 {
@@ -46,20 +46,20 @@ func Test_CurrencyGetAll(t *testing.T) {
 	r.Create(Currency{
 		Type:        1,
 		Code:        "PS",
-		Name:        "Pounds of sterlings",
-		Denominator: 100,
+		Name:        "Pound of sterlings",
+		Denominator: Divide100,
 	})
 	r.Create(Currency{
 		Type:        1,
 		Code:        "RR",
 		Name:        "Russian ruble",
-		Denominator: 100,
+		Denominator: Divide100,
 	})
 	r.Create(Currency{
 		Type:        1,
-		Code:        "SF",
-		Name:        "Swiss frank",
-		Denominator: 100,
+		Code:        "CHF",
+		Name:        "Swiss franc",
+		Denominator: Divide100,
 	})
 	currencies, err := r.GetAll()
 	if err != nil {
