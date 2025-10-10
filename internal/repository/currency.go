@@ -13,7 +13,7 @@ type KindCurrency int
 type KindDenominator int
 
 type Currency struct {
-	Id          int
+	Id          int64
 	Code        string
 	Type        KindCurrency
 	Name        string
@@ -77,18 +77,18 @@ func (r *currencyRepository) GetById(id ID) (*Currency, error) {
 	return &curr, nil
 }
 
-func (r *currencyRepository) Create(Currency Currency) error {
+func (r *currencyRepository) Create(Currency Currency) (int64, error) {
 	result, err := r.db.Exec("INSERT INTO currency (curcode, type, name, denominator) VALUES (?, ?, ?, ?)",
 		Currency.Code, Currency.Type, Currency.Name, Currency.Denominator)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	lastId, err := result.LastInsertId()
 	if err != nil {
-		return err
+		return 0, err
 	}
-	Currency.Id = int(lastId)
-	return nil
+	Currency.Id = lastId
+	return Currency.Id, nil
 }
 
 func (r *currencyRepository) Update(Currency Currency) error {

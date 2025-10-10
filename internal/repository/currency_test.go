@@ -30,8 +30,8 @@ func Test_currencyRepository_Create(t *testing.T) {
 				Name:        "Franc",
 				Denominator: 100,
 			}
-			gotErr := r.Create(tt.Currency)
-			if gotErr != nil {
+			id, gotErr := r.Create(tt.Currency)
+			if gotErr != nil || id == 0 {
 				t.Errorf("Create() failed: %v", gotErr)
 				return
 			}
@@ -118,5 +118,4 @@ func setup() {
 
 func tearDown() {
 	db.Close()
-	//exec.Command("/usr/bin/rm -f test.db").Run()
 }
