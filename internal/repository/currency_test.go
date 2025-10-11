@@ -78,19 +78,19 @@ func Test_CurrencyGetById(t *testing.T) {
 		Type:        1,
 		Code:        "PS",
 		Name:        "Pounds of sterlings",
-		Denominator: 100,
+		Denominator: Divide100,
 	})
 	r.Create(Currency{
 		Type:        1,
 		Code:        "RR",
 		Name:        "Russian ruble",
-		Denominator: 100,
+		Denominator: Divide100,
 	})
 	r.Create(Currency{
 		Type:        1,
 		Code:        "SF",
 		Name:        "Swiss frank",
-		Denominator: 100,
+		Denominator: Divide100,
 	})
 	tearDown()
 }
@@ -111,7 +111,7 @@ func Test_CurrencyUpdate(t *testing.T) {
 		t.Errorf("Get object failed because by: %+v\n", err)
 	}
 	updated.Name = "Dollar of Canada"
-	if err = r.Update(*updated); err != nil && 
+	if err = r.Update(updated); err != nil && 
 	(strings.Compare(updated.Name, string("Dollar of Canada")) != 0) {
 		t.Errorf("Cannot update because by: %+v\n", err)
 	}

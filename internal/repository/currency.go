@@ -72,14 +72,14 @@ func NewCurrencyRepository(db *sql.DB) CurrencyRepository {
 	return &currencyRepository{db: db}
 }
 
-func (r *currencyRepository) GetById(id ID) (*Currency, error) {
+func (r *currencyRepository) GetById(id ID) (Currency, error) {
 	curr := Currency{}
 	err := r.db.QueryRow("SELECT `id`, `curcode`, `type`, `name`, `denominator` FROM `currency` WHERE `id`=?", id).
 		Scan(&curr.Id, &curr.Code, &curr.Type, &curr.Name, &curr.Denominator)
 	if err != nil {
-		return nil, err
+		return Currency{}, err
 	}
-	return &curr, nil
+	return curr, nil
 }
 
 func (r *currencyRepository) Create(Currency Currency) (ID, error) {
